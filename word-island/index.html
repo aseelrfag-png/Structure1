@@ -1,0 +1,407 @@
+<title>جزيرة الكلمات</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* Layout: one centered game card over a sea-and-sand ground; screens swap inside it (start → play → result). */
+:root{
+  --sea:#0d5c7a; --sea-deep:#083d52; --sand:#fff6dc; --sun:#ffc93c; --mint:#2fbf8f; --coral:#ff6b5b;
+  --bg:#e6f4f8; --card:#ffffff; --fg:#10303d; --muted:#5b7782; --line:#cfe3ea; --tile:#f2f9fb;
+  --ok-bg:#ddf6ec; --bad-bg:#ffe5e1;
+  --display:"Baloo Bhaijaan 2","Tajawal",system-ui,sans-serif;
+  --body:"Tajawal",system-ui,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --sea:#4cc3e6; --sea-deep:#0a2733; --sand:#2a2a1f; --sun:#ffd25e; --mint:#45d6a3; --coral:#ff8577;
+  --bg:#0b1d25; --card:#132c37; --fg:#e8f4f8; --muted:#97b4bf; --line:#24495a; --tile:#1a3a48;
+  --ok-bg:#123f33; --bad-bg:#4a2320; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sea:#4cc3e6; --sea-deep:#0a2733; --sand:#2a2a1f; --sun:#ffd25e; --mint:#45d6a3; --coral:#ff8577;
+  --bg:#0b1d25; --card:#132c37; --fg:#e8f4f8; --muted:#97b4bf; --line:#24495a; --tile:#1a3a48;
+  --ok-bg:#123f33; --bad-bg:#4a2320; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px;
+  background-image:radial-gradient(circle at 15% 0%,color-mix(in srgb,var(--sun) 22%,transparent) 0,transparent 40%),
+                   radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--sea) 18%,transparent) 0,transparent 45%);
+  min-height:100%}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+.en{direction:ltr;unicode-bidi:isolate;font-family:var(--display)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 6px 0 var(--line)}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;flex:none}
+.brand h1{font-size:2rem;color:var(--sea)}
+.brand p{margin:0;color:var(--muted);font-size:.95rem}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+
+/* Start */
+.intro{display:grid;gap:6px}
+.intro h2{font-size:1.5rem}
+.intro p{margin:0;color:var(--muted);max-width:60ch}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cat{background:var(--tile);border:3px solid transparent;border-radius:18px;padding:14px 12px;text-align:center;display:grid;gap:2px;transition:transform .15s,border-color .15s}
+.cat:hover{transform:translateY(-3px);border-color:var(--sea)}
+.cat[aria-pressed="true"]{border-color:var(--sea);background:color-mix(in srgb,var(--sea) 12%,var(--tile))}
+.cat .ic{font-size:2.2rem;line-height:1.2}
+.cat b{font-family:var(--display);font-size:1.15rem}
+.cat small{color:var(--muted)}
+.cat .stars{color:var(--sun);letter-spacing:2px;font-size:1rem;min-height:1.4em}
+.levels{display:flex;gap:10px;flex-wrap:wrap}
+.lvl{flex:1 1 150px;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;text-align:start}
+.lvl[aria-pressed="true"]{border-color:var(--mint);background:var(--ok-bg)}
+.lvl b{display:block;font-family:var(--display)}
+.lvl small{color:var(--muted)}
+.label{font-weight:700;font-size:.85rem;color:var(--muted);letter-spacing:.02em}
+.big{background:var(--sea);color:#fff;border:0;border-radius:16px;padding:14px 22px;font-family:var(--display);font-size:1.3rem;font-weight:800;box-shadow:0 5px 0 var(--sea-deep);transition:transform .1s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sea-deep)}
+.big[disabled]{opacity:.5;cursor:not-allowed}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.how li{background:var(--tile);border-radius:14px;padding:10px 12px;font-size:.92rem}
+.how li b{display:block;font-family:var(--display);color:var(--sea)}
+
+/* HUD */
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hearts{font-size:1.3rem;letter-spacing:2px}
+.grow{flex:1}
+.bar{height:12px;background:var(--tile);border-radius:999px;overflow:hidden;min-width:120px;flex:1 1 160px}
+.bar i{display:block;height:100%;background:var(--mint);border-radius:999px;transition:width .3s}
+.timer{--p:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-variant-numeric:tabular-nums;
+  background:conic-gradient(var(--c,var(--sea)) calc(var(--p)*360deg),var(--tile) 0);position:relative;flex:none}
+.timer span{position:absolute;inset:5px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.streak{color:var(--coral)}
+
+/* Question */
+.q{display:grid;gap:16px;text-align:center}
+.qtype{justify-self:center;background:var(--sand);color:var(--fg);border-radius:999px;padding:4px 14px;font-size:.9rem;font-weight:700}
+.prompt{display:grid;gap:4px;justify-items:center}
+.emoji{font-size:4.5rem;line-height:1.1}
+.word{font-size:2.6rem;font-weight:800;color:var(--sea)}
+.ar{font-size:1.25rem;color:var(--muted)}
+.say{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.say.huge{font-size:1.4rem;padding:18px 28px;border-color:var(--sea);color:var(--sea)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{background:var(--tile);border:3px solid var(--line);border-radius:16px;padding:14px 10px;font-size:1.25rem;font-weight:700;min-height:64px;transition:transform .1s,border-color .15s}
+.opt:hover:not([disabled]){border-color:var(--sea);transform:translateY(-2px)}
+.opt.ok{background:var(--ok-bg);border-color:var(--mint)}
+.opt.bad{background:var(--bad-bg);border-color:var(--coral);animation:shake .35s}
+.opt[disabled]{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.slots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;direction:ltr;min-height:58px}
+.slot{width:48px;height:56px;border-bottom:4px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-size:1.8rem;font-weight:800;color:var(--sea);text-transform:lowercase}
+.slot.fill{border-color:var(--sea)}
+.letters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;direction:ltr}
+.letter{width:52px;height:52px;border-radius:14px;border:0;background:var(--sun);color:#3a2a00;font-family:var(--display);font-size:1.6rem;font-weight:800;box-shadow:0 4px 0 color-mix(in srgb,var(--sun) 60%,#000)}
+.letter[disabled]{opacity:.25;box-shadow:none}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ghost{border:2px solid var(--line);background:transparent;border-radius:12px;padding:8px 16px;font-weight:700}
+
+.feedback{border-radius:16px;padding:12px 16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;text-align:start}
+.feedback.ok{background:var(--ok-bg)}
+.feedback.bad{background:var(--bad-bg)}
+.feedback .big{font-size:1.05rem;padding:10px 18px}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-family:var(--display);font-size:2.4rem;font-weight:800;color:var(--mint);pointer-events:none;animation:pop .9s ease-out forwards;z-index:5}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
+
+/* Result */
+.result{display:grid;gap:16px;text-align:center}
+.bigstars{font-size:3.2rem;letter-spacing:6px;color:var(--sun)}
+.bigstars .off{color:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--tile);border-radius:14px;padding:10px}
+.stat b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--sea);font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted)}
+.review{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:start}
+.review li{display:flex;align-items:center;gap:12px;background:var(--tile);border-radius:12px;padding:8px 12px}
+.review .e{font-size:1.6rem}
+.review .en{font-weight:800;color:var(--sea);font-size:1.15rem}
+.review .ar{font-size:1rem;margin-inline-start:auto}
+
+.foot{color:var(--muted);font-size:.85rem;text-align:center}
+@media (max-width:420px){.word{font-size:2.1rem}.emoji{font-size:3.8rem}.opt{font-size:1.1rem}.letter{width:46px;height:46px}.slot{width:40px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap" dir="rtl">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="46" cy="16" r="9" fill="var(--sun)"/>
+        <path d="M4 50 Q32 34 60 50 L60 60 L4 60Z" fill="var(--sun)" opacity=".55"/>
+        <path d="M0 54 Q8 50 16 54 T32 54 T48 54 T64 54 V64 H0Z" fill="var(--sea)"/>
+        <path d="M28 46 C28 34 26 26 22 20" stroke="var(--mint)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M22 20 C16 16 10 18 7 22 M22 20 C22 14 18 10 13 10 M22 20 C28 15 34 16 37 20 M22 20 C26 14 32 12 35 13" stroke="var(--mint)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>جزيرة الكلمات</h1>
+        <p>تعلّم كلمات إنجليزية وأنت تلعب</p>
+      </div>
+    </div>
+    <span class="pill" title="مجموع النجوم">⭐ <span id="totalStars">0</span> / 15</span>
+  </header>
+
+  <!-- START -->
+  <section class="card" id="startScreen">
+    <div style="display:grid;gap:20px">
+      <div class="intro">
+        <h2>اختر جزيرتك وابدأ الرحلة</h2>
+        <p>كل جولة فيها 10 أسئلة متنوعة: صور، معاني، تهجئة، واستماع. جاوب بسرعة لتجمع نقاطاً أكثر، وحافظ على السلسلة لتضاعف النقاط.</p>
+      </div>
+      <div style="display:grid;gap:8px">
+        <span class="label">الجزيرة</span>
+        <div class="cats" id="cats"></div>
+      </div>
+      <div style="display:grid;gap:8px">
+        <span class="label">المستوى</span>
+        <div class="levels" id="levels"></div>
+      </div>
+      <ul class="how">
+        <li><b>❤️ 3 قلوب</b>كل خطأ يكلّفك قلباً</li>
+        <li><b>⏱️ وقت</b>جاوب أسرع = نقاط إضافية</li>
+        <li><b>🔥 سلسلة</b>3 إجابات صح متتالية تضاعف النقاط</li>
+      </ul>
+      <button class="big" id="startBtn">يلّا نبدأ!</button>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="card" id="playScreen" hidden>
+    <div style="display:grid;gap:18px">
+      <div class="hud">
+        <span class="hearts" id="hearts" aria-label="القلوب"></span>
+        <div class="bar" aria-hidden="true"><i id="progress" style="width:0%"></i></div>
+        <span class="pill"><span id="qnum">1</span>/10</span>
+        <span class="pill">🏆 <span id="score">0</span></span>
+        <span class="pill streak" id="streakPill" hidden>🔥 <span id="streak">0</span></span>
+        <div class="timer" id="timer"><span id="timeLeft">15</span></div>
+      </div>
+      <div class="q" id="question"></div>
+      <div id="feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="card" id="resultScreen" hidden>
+    <div class="result">
+      <h2 id="resultTitle">أحسنت!</h2>
+      <div class="bigstars" id="bigStars"></div>
+      <div class="stats">
+        <div class="stat"><b id="rScore">0</b><small>النقاط</small></div>
+        <div class="stat"><b id="rCorrect">0</b><small>إجابات صحيحة</small></div>
+        <div class="stat"><b id="rBest">0</b><small>أطول سلسلة</small></div>
+      </div>
+      <div id="reviewBox" style="display:grid;gap:8px"></div>
+      <div class="row">
+        <button class="big" id="againBtn">العب مرة ثانية</button>
+        <button class="ghost" id="homeBtn">اختر جزيرة أخرى</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">نصيحة: اضغط 🔊 لتسمع نطق الكلمة. التقدّم محفوظ على هذا الجهاز فقط.</p>
+</div>
+
+<script>
+const CATS = {
+  animals:{ name:"الحيوانات", ic:"🦁", words:[
+    ["cat","قطة","🐱"],["dog","كلب","🐶"],["lion","أسد","🦁"],["fish","سمكة","🐟"],["bird","عصفور","🐦"],
+    ["horse","حصان","🐴"],["camel","جمل","🐫"],["rabbit","أرنب","🐰"],["monkey","قرد","🐵"],["turtle","سلحفاة","🐢"],
+    ["elephant","فيل","🐘"],["frog","ضفدع","🐸"]]},
+  food:{ name:"الطعام", ic:"🍎", words:[
+    ["apple","تفاحة","🍎"],["banana","موزة","🍌"],["bread","خبز","🍞"],["milk","حليب","🥛"],["egg","بيضة","🥚"],
+    ["cheese","جبنة","🧀"],["grapes","عنب","🍇"],["carrot","جزرة","🥕"],["water","ماء","💧"],["rice","أرز","🍚"],
+    ["orange","برتقالة","🍊"],["cake","كعكة","🍰"]]},
+  school:{ name:"المدرسة", ic:"🎒", words:[
+    ["book","كتاب","📕"],["pen","قلم حبر","🖊️"],["pencil","قلم رصاص","✏️"],["bag","حقيبة","🎒"],["ruler","مسطرة","📏"],
+    ["teacher","معلّم","🧑‍🏫"],["desk","طاولة","🪑"],["clock","ساعة","🕒"],["scissors","مقص","✂️"],["paint","ألوان","🎨"],
+    ["computer","حاسوب","💻"],["bell","جرس","🔔"]]},
+  body:{ name:"جسم الإنسان", ic:"🖐️", words:[
+    ["eye","عين","👁️"],["ear","أذن","👂"],["nose","أنف","👃"],["mouth","فم","👄"],["hand","يد","🖐️"],
+    ["foot","قدم","🦶"],["leg","ساق","🦵"],["tooth","سن","🦷"],["brain","دماغ","🧠"],["heart","قلب","🫀"],
+    ["arm","ذراع","💪"],["tongue","لسان","👅"]]},
+  nature:{ name:"الطبيعة والطقس", ic:"🌈", words:[
+    ["sun","شمس","☀️"],["moon","قمر","🌙"],["star","نجمة","⭐"],["rain","مطر","🌧️"],["snow","ثلج","❄️"],
+    ["tree","شجرة","🌳"],["flower","زهرة","🌸"],["sea","بحر","🌊"],["cloud","غيمة","☁️"],["wind","رياح","🌬️"],
+    ["rainbow","قوس قزح","🌈"],["mountain","جبل","⛰️"]]}
+};
+const LEVELS = {
+  easy:{name:"سهل",desc:"20 ثانية لكل سؤال",time:20,types:["emoji","meaning","emoji","listen"]},
+  medium:{name:"متوسط",desc:"15 ثانية، مع تهجئة",time:15,types:["emoji","meaning","spell","listen"]},
+  hard:{name:"صعب",desc:"10 ثوانٍ، تهجئة أكثر",time:10,types:["meaning","spell","spell","listen"]}
+};
+const TYPE_LABEL={emoji:"ما اسم هذه الصورة بالإنجليزي؟",meaning:"ما معنى هذه الكلمة؟",spell:"رتّب الحروف لتكتب الكلمة",listen:"اسمع واختر الكلمة الصحيحة"};
+const ROUND=10;
+const $=id=>document.getElementById(id);
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+             set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let best=store.get("wi-best",{});
+let sel={cat:store.get("wi-cat","animals"),lvl:store.get("wi-lvl","easy")};
+if(!CATS[sel.cat])sel.cat="animals"; if(!LEVELS[sel.lvl])sel.lvl="easy";
+
+const canSpeak=typeof speechSynthesis!=="undefined"&&typeof SpeechSynthesisUtterance!=="undefined";
+function speak(t){if(!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;speechSynthesis.speak(u)}catch{}}
+
+let actx;
+function tone(freqs,dur=.12,type="sine"){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;
+  const t=actx.currentTime+i*dur;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.02)})}catch{}}
+const sfx={ok:()=>tone([660,880,1100],.09),bad:()=>tone([220,160],.16,"triangle"),tap:()=>tone([520],.05),win:()=>tone([523,659,784,1046],.13)};
+
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const starsFor=(c,lives)=>c>=9&&lives>0?3:c>=7?2:c>=5?1:0;
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+
+/* ---------- Start screen ---------- */
+function renderStart(){
+  $("cats").innerHTML=Object.entries(CATS).map(([k,c])=>`
+    <button class="cat" data-cat="${k}" aria-pressed="${sel.cat===k}">
+      <span class="ic">${c.ic}</span><b>${c.name}</b>
+      <span class="stars" aria-label="${best[k]||0} نجوم">${best[k]?starStr(best[k]):""}</span>
+      <small>${c.words.length} كلمة</small>
+    </button>`).join("");
+  $("levels").innerHTML=Object.entries(LEVELS).map(([k,l])=>`
+    <button class="lvl" data-lvl="${k}" aria-pressed="${sel.lvl===k}"><b>${l.name}</b><small>${l.desc}</small></button>`).join("");
+  $("totalStars").textContent=Object.values(best).reduce((a,b)=>a+b,0);
+}
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;sel.cat=b.dataset.cat;store.set("wi-cat",sel.cat);sfx.tap();renderStart()});
+$("levels").addEventListener("click",e=>{const b=e.target.closest(".lvl");if(!b)return;sel.lvl=b.dataset.lvl;store.set("wi-lvl",sel.lvl);sfx.tap();renderStart()});
+
+/* ---------- Game ---------- */
+let G=null, timerId=null;
+function show(id){["startScreen","playScreen","resultScreen"].forEach(s=>$(s).hidden=s!==id);window.scrollTo({top:0,behavior:"smooth"})}
+
+function startGame(){
+  const words=CATS[sel.cat].words.map(([en,ar,e])=>({en,ar,e}));
+  const lvl=LEVELS[sel.lvl];
+  const picked=shuffle(words).slice(0,ROUND);
+  const qs=picked.map((w,i)=>{let t=lvl.types[i%lvl.types.length];if(t==="listen"&&!canSpeak)t="emoji";return{w,t}});
+  G={words,lvl,qs:shuffle(qs),i:0,score:0,lives:3,streak:0,bestStreak:0,correct:0,missed:[]};
+  show("playScreen");next();
+}
+
+function next(){
+  clearInterval(timerId);
+  if(G.lives<=0||G.i>=G.qs.length)return finish();
+  const {w,t}=G.qs[G.i];
+  $("qnum").textContent=G.i+1;
+  $("progress").style.width=(G.i/ROUND*100)+"%";
+  $("hearts").textContent="❤️".repeat(G.lives)+"🤍".repeat(3-G.lives);
+  $("score").textContent=G.score;
+  $("streakPill").hidden=G.streak<2;$("streak").textContent=G.streak;
+  $("feedback").innerHTML="";
+  G.answered=false;
+  const q=$("question");
+  const others=shuffle(G.words.filter(x=>x.en!==w.en)).slice(0,3);
+  const opts=shuffle([w,...others]);
+  let html=`<span class="qtype">${TYPE_LABEL[t]}</span>`;
+  if(t==="emoji"){
+    html+=`<div class="prompt"><div class="emoji">${w.e}</div></div>
+      <div class="opts">${opts.map(o=>`<button class="opt en" data-v="${o.en}">${o.en}</button>`).join("")}</div>`;
+  }else if(t==="meaning"){
+    html+=`<div class="prompt"><div class="word en">${w.en}</div>${canSpeak?`<button class="say" data-say="${w.en}">🔊 استمع</button>`:""}</div>
+      <div class="opts">${opts.map(o=>`<button class="opt" data-v="${o.en}">${o.ar}</button>`).join("")}</div>`;
+  }else if(t==="listen"){
+    html+=`<div class="prompt"><button class="say huge" data-say="${w.en}">🔊 اضغط لتسمع</button></div>
+      <div class="opts">${opts.map(o=>`<button class="opt en" data-v="${o.en}">${o.en}</button>`).join("")}</div>`;
+    setTimeout(()=>speak(w.en),300);
+  }else{
+    G.typed=[];
+    const letters=shuffle(w.en.split("").map((ch,idx)=>({ch,idx})));
+    html+=`<div class="prompt"><div class="emoji">${w.e}</div><div class="ar">${w.ar}</div></div>
+      <div class="slots" id="slots">${w.en.split("").map(()=>`<span class="slot"></span>`).join("")}</div>
+      <div class="letters" id="letters">${letters.map(l=>`<button class="letter" data-ch="${l.ch}" data-k="${l.idx}">${l.ch}</button>`).join("")}</div>
+      <div class="row"><button class="ghost" id="undo">↩ تراجع</button><button class="ghost" id="clear">مسح</button></div>`;
+  }
+  q.innerHTML=html;
+  startTimer();
+}
+
+function startTimer(){
+  const total=G.lvl.time;let left=total;const t0=Date.now();
+  const tick=()=>{left=Math.max(0,total-(Date.now()-t0)/1000);G.left=left;
+    $("timeLeft").textContent=Math.ceil(left);
+    $("timer").style.setProperty("--p",left/total);
+    $("timer").style.setProperty("--c",left<total*.3?"var(--coral)":"var(--sea)");
+    if(left<=0){clearInterval(timerId);answer(null)}};
+  tick();timerId=setInterval(tick,100);
+}
+
+$("question").addEventListener("click",e=>{
+  const s=e.target.closest("[data-say]");if(s){speak(s.dataset.say);return}
+  if(G.answered)return;
+  const o=e.target.closest(".opt");if(o){answer(o.dataset.v,o);return}
+  const l=e.target.closest(".letter");
+  const {w}=G.qs[G.i];
+  if(l&&!l.disabled){sfx.tap();l.disabled=true;G.typed.push(l);drawSlots();
+    if(G.typed.length===w.en.length)answer(G.typed.map(b=>b.dataset.ch).join(""));return}
+  if(e.target.id==="undo"){const b=G.typed.pop();if(b){b.disabled=false;drawSlots()}}
+  if(e.target.id==="clear"){G.typed.forEach(b=>b.disabled=false);G.typed=[];drawSlots()}
+});
+function drawSlots(){[...$("slots").children].forEach((s,i)=>{const b=G.typed[i];s.textContent=b?b.dataset.ch:"";s.classList.toggle("fill",!!b)})}
+
+document.addEventListener("keydown",e=>{
+  if($("playScreen").hidden||!G||G.answered)return;
+  const t=G.qs[G.i].t;
+  if(t==="spell"){
+    if(e.key==="Backspace"){e.preventDefault();$("undo")?.click();return}
+    const k=e.key.toLowerCase();const b=[...document.querySelectorAll(".letter:not([disabled])")].find(x=>x.dataset.ch===k);
+    if(b)b.click();
+  }else if(/^[1-4]$/.test(e.key)){document.querySelectorAll(".opt")[+e.key-1]?.click()}
+});
+
+function answer(v,btn){
+  if(G.answered)return;G.answered=true;clearInterval(timerId);
+  const {w}=G.qs[G.i];const ok=v===w.en;
+  document.querySelectorAll(".opt,.letter").forEach(b=>b.disabled=true);
+  document.querySelectorAll(".opt").forEach(b=>{if(b.dataset.v===w.en)b.classList.add("ok")});
+  if(btn&&!ok)btn.classList.add("bad");
+  let msg;
+  if(ok){
+    G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);G.correct++;
+    const mult=G.streak>=3?2:1;const bonus=Math.round((G.left/G.lvl.time)*10);
+    const pts=(10+bonus)*mult;G.score+=pts;sfx.ok();popText(`+${pts}${mult>1?" 🔥":""}`);
+    msg=`<span>${["رائع!","ممتاز!","أحسنت!","بطل!","صح عليك!"][Math.random()*5|0]} <span class="en">${w.en}</span> = ${w.ar}</span>`;
+  }else{
+    G.streak=0;G.lives--;G.missed.push(w);sfx.bad();
+    if(G.qs[G.i].t==="spell"){[...$("slots").children].forEach((s,i)=>{s.textContent=w.en[i];s.classList.add("fill")})}
+    msg=`<span>${v===null?"انتهى الوقت!":"ليست هذه."} الإجابة: <span class="en">${w.en}</span> ${w.e} = ${w.ar}</span>`;
+  }
+  speak(w.en);
+  $("score").textContent=G.score;
+  $("hearts").textContent="❤️".repeat(Math.max(0,G.lives))+"🤍".repeat(3-Math.max(0,G.lives));
+  $("feedback").innerHTML=`<div class="feedback ${ok?"ok":"bad"}">${msg}<button class="big" id="nextBtn">${G.lives<=0||G.i+1>=G.qs.length?"النتيجة":"التالي ←"}</button></div>`;
+  $("nextBtn").focus({preventScroll:true});
+  $("nextBtn").onclick=()=>{G.i++;next()};
+}
+function popText(t){const d=document.createElement("div");d.className="pop";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
+
+function finish(){
+  clearInterval(timerId);
+  const st=starsFor(G.correct,G.lives);
+  if(st>(best[sel.cat]||0)){best[sel.cat]=st;store.set("wi-best",best)}
+  $("resultTitle").textContent=G.lives<=0?"انتهت القلوب! حاول مرة ثانية":st===3?"بطل الجزيرة! 🏝️":st>=2?"أحسنت! قربت من القمة":st===1?"بداية جيدة، كمّل!":"لا بأس، التدريب يصنع الأبطال";
+  $("bigStars").innerHTML=[0,1,2].map(i=>`<span class="${i<st?"":"off"}">★</span>`).join("");
+  $("rScore").textContent=G.score;$("rCorrect").textContent=`${G.correct}/${ROUND}`;$("rBest").textContent=G.bestStreak;
+  $("reviewBox").innerHTML=G.missed.length?`<span class="label">كلمات تحتاج مراجعة</span><ul class="review">${G.missed.map(w=>`
+    <li><span class="e">${w.e}</span><span class="en">${w.en}</span>${canSpeak?`<button class="say" data-say="${w.en}" aria-label="استمع">🔊</button>`:""}<span class="ar">${w.ar}</span></li>`).join("")}</ul>`
+    :`<span class="label">ولا خطأ! كل الكلمات صحيحة 🎉</span>`;
+  if(st>=2)sfx.win();
+  show("resultScreen");renderStart();
+}
+$("reviewBox").addEventListener("click",e=>{const s=e.target.closest("[data-say]");if(s)speak(s.dataset.say)});
+$("startBtn").onclick=startGame;
+$("againBtn").onclick=startGame;
+$("homeBtn").onclick=()=>show("startScreen");
+
+renderStart();
+</script>
